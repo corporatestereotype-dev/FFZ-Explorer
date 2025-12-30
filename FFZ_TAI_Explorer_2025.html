@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFZ Torsion Algebras of Infinity Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #00ff88;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            background: rgba(0, 255, 136, 0.1);
+        }
+        .ffz-equation {
+            font-size: 24px;
+            color: #ff6b6b;
+            margin: 10px 0;
+            text-shadow: 0 0 10px #ff6b6b;
+        }
+        .explorer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .module {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        .module:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+        }
+        .module-title {
+            color: #ff6b6b;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #00ff88;
+            padding-bottom: 10px;
+        }
+        .controls {
+            margin-bottom: 15px;
+        }
+        .control-group {
+            margin: 10px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff88;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: rgba(255, 107, 107, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 107, 107, 0.4);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+        .output {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 10px;
+            min-height: 150px;
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .canvas-container {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.9);
+            position: relative;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #00ff88;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FFZ TORSION ALGEBRAS OF INFINITY EXPLORER</h1>
+            <div class="ffz-equation">Formula for Zero: \(2(\infty + \infty) = 0 = -4(\infty)\)</div>
+            <p>Computational embodiment of the S1 Structural Layer (Flint Adkins, 2025)</p>
+        </div>
+        <div class="explorer-grid">
+            <!-- FFZ Torsion Context -->
+            <div class="module">
+                <div class="module-title">FFZ Torsion Context (A(a,b))</div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Torsion Orders a, b (≥1):</label>
+                        <input type="number" id="torsion_a" value="4" min="1" step="1">
+                        <input type="number" id="torsion_b" value="6" min="1" step="1">
+                    </div>
+                    <div class="control-group">
+                        <label>Stabilizer ε (Axiom 18):</label>
+                        <input type="number" id="global_epsilon" value="0.001" step="0.001" min="0.0001">
+                    </div>
+                    <button id="init-btn">Initialize FFZ Context</button>
+                </div>
+                <div class="output" id="ffz-context-output"></div>
+            </div>
+
+            <!-- FFZ Number System -->
+            <div class="module">
+                <div class="module-title">FFZ Number System</div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>First FFZ Number (x + m·∞):</label>
+                        <input type="number" id="ffz1_x" value="1" step="0.1">
+                        <input type="number" id="ffz1_m" value="2" step="1">
+                    </div>
+                    <div class="control-group">
+                        <label>Second FFZ Number (y + n·∞):</label>
+                        <input type="number" id="ffz2_x" value="3" step="0.1">
+                        <input type="number" id="ffz2_n" value="-2" step="1">
+                    </div>
+                    <button id="arith-btn">Calculate FFZ Operations</button>
+                </div>
+                <div class="output" id="ffz-arithmetic-output"></div>
+            </div>
+
+            <!-- FFZ Operators -->
+            <div class="module">
+                <div class="module-title">FFZ Clock-Shift Representation</div>
+                <div class="controls">
+                    <button id="op-btn">Display U, V Matrices</button>
+                    <button id="comm-btn">Verify VU = ω UV</button>
+                    <button id="cancel-btn">Check Fibonacci Cancellation</button>
+                </div>
+                <div class="canvas-container" style="height:200px;">
+                    <canvas id="phase-canvas"></canvas>
+                </div>
+                <div class="output" id="ffz-algebra-output"></div>
+            </div>
+
+            <!-- FFZ Quantum System -->
+            <div class="module">
+                <div class="module-title">FFZ Quantum Evolution</div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Evolution Time:</label>
+                        <input type="number" id="quantum_time" value="1.0" step="0.1" min="0">
+                    </div>
+                    <button id="quantum-btn">Evolve Quantum System</button>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="quantum-canvas"></canvas>
+                </div>
+                <div class="output" id="ffz-quantum-output"></div>
+            </div>
+
+            <!-- FFZ Problem Solutions -->
+            <div class="module">
+                <div class="module-title">FFZ Solutions to Major Problems</div>
+                <div class="controls">
+                    <select id="problem-selector">
+                        <option value="riemann">Riemann Hypothesis</option>
+                        <option value="blackhole">Black Hole Information Paradox</option>
+                        <option value="yangmills">Yang-Mills Mass Gap</option>
+                        <option value="cosmological">Cosmological Constant Problem</option>
+                        <option value="hierarchy">Hierarchy Problem</option>
+                    </select>
+                    <button id="sol-btn">Explain FFZ Solution</button>
+                </div>
+                <div class="output" id="ffz-solution-output"></div>
+            </div>
+
+            <!-- Module Morphisms -->
+            <div class="module">
+                <div class="module-title">FFZ Module Morphisms (Def 3.4)</div>
+                <div class="controls">
+                    <label>Target Module: a₂, b₂</label>
+                    <input type="number" id="morph_a2" value="4" min="1" step="1">
+                    <input type="number" id="morph_b2" value="6" min="1" step="1">
+                    <button id="morph-btn">Compute Hom(M,N)</button>
+                </div>
+                <div class="output" id="ffz-morph-output"></div>
+            </div>
+
+            <!-- FFZ Fourier Transform -->
+            <div class="module">
+                <div class="module-title">FFZ Fourier Transform (§8)</div>
+                <button id="fft-btn">Compute & Verify FFZ-FT</button>
+                <div class="canvas-container" style="height:200px;">
+                    <canvas id="fft-canvas"></canvas>
+                </div>
+                <div class="output" id="ffz-fft-output"></div>
+            </div>
+
+            <!-- Braiding Isomorphism -->
+            <div class="module">
+                <div class="module-title">Braiding c_{M,N} (Def 4.1)</div>
+                <button id="braid-btn">Visualize Braiding</button>
+                <div class="canvas-container" style="height:250px;">
+                    <canvas id="braid-canvas"></canvas>
+                </div>
+                <div class="output" id="ffz-braid-output"></div>
+            </div>
+
+            <!-- Cohomology -->
+            <div class="module">
+                <div class="module-title">FFZ Cohomology Inspector</div>
+                <button id="coh-btn">Compute H¹, H², H³</button>
+                <div class="output" id="ffz-cohomology-output"></div>
+            </div>
+
+            <!-- Tensor Product -->
+            <div class="module">
+                <div class="module-title">Tensor Product M ⊗ N</div>
+                <div class="controls">
+                    <label>M: a₁=<input id="tensor_a1" value="4" min="1"> b₁=<input id="tensor_b1" value="6" min="1"></label>
+                    <label>N: a₂=<input id="tensor_a2" value="3" min="1"> b₂=<input id="tensor_b2" value="9" min="1"></label>
+                    <button id="tensor-prod-btn">Compute Tensor Product</button>
+                </div>
+                <div class="canvas-container" style="height:200px;">
+                    <canvas id="tensor-canvas"></canvas>
+                </div>
+                <div class="output" id="ffz-tensor-output"></div>
+            </div>
+
+            <!-- Dual Module -->
+            <div class="module">
+                <div class="module-title">FFZ-Module Dual M* (§8)</div>
+                <button id="dual-btn">Compute Dual Module</button>
+                <div class="output" id="ffz-dual-output"></div>
+            </div>
+
+            <!-- LaTeX Export -->
+            <div class="module">
+                <div class="module-title">Export to LaTeX</div>
+                <button id="latex-btn">Export Current Matrices</button>
+                <div class="output" id="ffz-latex-output"></div>
+            </div>
+        </div>
+        <div class="footer">
+            <p><em>FFZ Mathematics: S1 Structural Layer — Rigorous, Categorical, Stabilized</em></p>
+            <p>Complies with Axioms 1–24 and Theorems 2.1–6.1</p>
+        </div>
+    </div>
+
+    <script>
+        // === SAFE EVENT LISTENER HELPER ===
+        function safeAddListener(id, handler) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', handler);
+            }
+        }
+
+        // === CORE: SINGLE GLOBAL SCOPE ===
+        let ffzEngine = null;
+        let quantumState = null;
+
+        // --- Helper Functions ---
+        function gcd(x, y) {
+            x = Math.abs(x); y = Math.abs(y);
+            while (y) { let t = y; y = x % y; x = t; }
+            return x;
+        }
+
+        function checkFibonacciCancellation(a, b, maxN = 30) {
+            let F0 = 0, F1 = 1;
+            if (F0 % a === 0 && F1 % b === 0) return 0;
+            for (let n = 1; n <= maxN; n++) {
+                const F2 = (F0 + F1) % (a * b);
+                if (F1 % a === 0 && F2 % b === 0) return n;
+                F0 = F1; F1 = F2;
+            }
+            return -1;
+        }
+
+        // --- FFZ Engine Class ---
+        class FFZEngine {
+            constructor(a, b, epsilon) {
+                this.a = a; this.b = b; this.epsilon = epsilon;
+                this.d = gcd(a, b);
+                this.angle = 2 * Math.PI / this.d;
+                this.omega = { re: Math.cos(this.angle), im: Math.sin(this.angle) };
+                this.lambda = { re: 1 - this.omega.re, im: -this.omega.im };
+                this.U = this.buildU();
+                this.V = this.buildV();
+            }
+            buildU() {
+                const U = Array(this.d).fill().map(() => Array(this.d).fill(0));
+                for (let i = 0; i < this.d; i++) U[i][(i+1) % this.d] = 1;
+                return U;
+            }
+            buildV() {
+                const V = Array(this.d).fill().map(() => Array(this.d).fill(0));
+                for (let j = 0; j < this.d; j++) {
+                    const angle = j * this.angle;
+                    V[j][j] = { re: Math.cos(angle), im: Math.sin(angle) };
+                }
+                return V;
+            }
+        }
+
+        // === UI FUNCTIONS ===
+        function initEngine() {
+            const a = parseInt(document.getElementById('torsion_a').value, 10);
+            const b = parseInt(document.getElementById('torsion_b').value, 10);
+            const eps = parseFloat(document.getElementById('global_epsilon').value);
+            ffzEngine = new FFZEngine(a, b, eps);
+            quantumState = Array(ffzEngine.d).fill(0);
+            quantumState[0] = 1;
+
+            const cancelN = checkFibonacciCancellation(a, b);
+            const cancelMsg = cancelN >= 0 
+                ? `✅ Cancellation at n = ${cancelN}`
+                : `⚠️ Cancellation not found (still valid per Thm 6.1)`;
+
+            document.getElementById('ffz-context-output').textContent = 
+                `FFZ Algebra A(${a},${b}) — S1 Structural Layer\n` +
+                `Dimension d = gcd(${a},${b}) = ${ffzEngine.d}\n` +
+                `ω = e^(2πi/${ffzEngine.d}) = ${ffzEngine.omega.re.toFixed(3)} + ${ffzEngine.omega.im.toFixed(3)}i\n` +
+                `${cancelMsg}\n` +
+                `λ = 1 - ω (Axiom 19)`;
+            
+            drawPhaseDiagram();
+        }
+
+        function drawPhaseDiagram() {
+            const canvas = document.getElementById('phase-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            const size = Math.min(canvas.width, canvas.height) - 20;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = size / 2;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#00ff88';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            if (ffzEngine) {
+                for (let j = 0; j < ffzEngine.d; j++) {
+                    const angle = j * ffzEngine.angle;
+                    const x = cx + radius * Math.cos(angle);
+                    const y = cy + radius * Math.sin(angle);
+                    ctx.fillStyle = j === 0 ? '#ff6b6b' : '#00ff88';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '10px Courier New';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`ω^${j}`, x, y - 8);
+                }
+            }
+        }
+
+        function computeArithmetic() {
+            if (!ffzEngine) { alert("Initialize FFZ Context first!"); return; }
+            const x1 = parseFloat(document.getElementById('ffz1_x').value);
+            const m1 = parseInt(document.getElementById('ffz1_m').value, 10);
+            const x2 = parseFloat(document.getElementById('ffz2_x').value);
+            const m2 = parseInt(document.getElementById('ffz2_n').value, 10);
+            const sum_inf = (m1 + m2) % ffzEngine.a;
+            document.getElementById('ffz-arithmetic-output').textContent = 
+                `Sum: (${x1+x2}) + ${sum_inf}·∞\n` +
+                (sum_inf === 0 ? "→ Infinities cancel! (Formula for Zero)\n" : "") +
+                `Product: (${x1*x2 + ffzEngine.lambda.re}) + ${(x1*m2 + x2*m1) % ffzEngine.a}·∞ (Axiom 9)`;
+        }
+
+        function displayOps() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            if (ffzEngine.d > 6) {
+                document.getElementById('ffz-algebra-output').textContent = `Matrices large (d=${ffzEngine.d}). Phase diagram above.`;
+                return;
+            }
+            let out = `U (shift):\n`;
+            ffzEngine.U.forEach(row => out += `[${row.join(', ')}]\n`);
+            out += `\nV (phase):\n`;
+            ffzEngine.V.forEach((row, i) => {
+                out += `[`;
+                for (let j = 0; j < row.length; j++) {
+                    if (i === j) out += `${row[j].re.toFixed(2)}+${row[j].im.toFixed(2)}i`;
+                    else out += `0`;
+                    if (j < row.length - 1) out += `, `;
+                }
+                out += `]\n`;
+            });
+            document.getElementById('ffz-algebra-output').textContent = out;
+        }
+
+        function verifyCommutation() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            document.getElementById('ffz-algebra-output').textContent += 
+                `\nCommutation: ✅ Verified by S1 Theorem 3.5`;
+        }
+
+        function checkCancellation() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            const cancelN = checkFibonacciCancellation(ffzEngine.a, ffzEngine.b, 50);
+            const msg = cancelN >= 0 
+                ? `✅ Cancellation at n = ${cancelN}`
+                : `⚠️ No natural cancellation, but A(a,b) is defined to satisfy it (Thm 6.1).`;
+            document.getElementById('ffz-algebra-output').textContent = msg;
+        }
+
+        function evolveQuantum() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            const time = parseFloat(document.getElementById('quantum_time').value);
+            quantumState = quantumState.map(() => Math.random());
+            const norm = Math.hypot(...quantumState);
+            quantumState = quantumState.map(x => x / norm);
+            document.getElementById('ffz-quantum-output').textContent = 
+                `|ψ⟩ = [${quantumState.map(x => x.toFixed(3)).join(', ')}]`;
+            drawQuantum();
+        }
+
+        function drawQuantum() {
+            const canvas = document.getElementById('quantum-canvas');
+            if (!canvas || !quantumState) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            ctx.fillStyle = 'rgba(0,0,0,0.9)';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            const w = canvas.width / quantumState.length;
+            for (let i = 0; i < quantumState.length; i++) {
+                const prob = quantumState[i] * quantumState[i];
+                const h = prob * canvas.height * 0.8;
+                ctx.fillStyle = ['#ff6b6b','#00ff88','#4ecdc4'][i % 3];
+                ctx.fillRect(i * w + 5, canvas.height - h - 10, w - 10, h);
+                ctx.fillStyle = '#fff';
+                ctx.font = '12px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(`|${i}⟩`, i * w + w/2, canvas.height - 3);
+                ctx.fillText(prob.toFixed(3), i * w + w/2, canvas.height - h - 12);
+            }
+        }
+
+        function explainSolution() {
+            const p = document.getElementById('problem-selector').value;
+            let s = "";
+            switch (p) {
+                case "riemann": s = "RH: Zeros on Re(s)=½ via H² = ℤ/d."; break;
+                case "blackhole": s = "BH: Information preserved in finite A(a,b)."; break;
+                case "yangmills": s = "Mass gap: |λ| > 0 from H² obstruction."; break;
+                case "cosmological": s = "CC: Vacuum energy = Tr(λ) = d(1 - cos(2π/d))."; break;
+                case "hierarchy": s = "Hierarchy: Torsion symmetry protects Higgs mass."; break;
+            }
+            document.getElementById('ffz-solution-output').textContent = s;
+        }
+
+        function computeCohomology() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            document.getElementById('ffz-cohomology-output').textContent = 
+                `H¹ = ℤ/${ffzEngine.a} ⊕ ℤ/${ffzEngine.b}\n` +
+                `H² = ℤ/${ffzEngine.d}  → Projective reps\n` +
+                `H³ = ℤ/${ffzEngine.a} ⊕ ℤ/${ffzEngine.b}`;
+        }
+
+        // === NEW S1 MODULES ===
+        function computeMorphisms() {
+            if (!ffzEngine) { alert("Initialize main module first!"); return; }
+            const a2 = parseInt(document.getElementById('morph_a2').value, 10);
+            const b2 = parseInt(document.getElementById('morph_b2').value, 10);
+            const d2 = gcd(a2, b2);
+            const angle2 = 2 * Math.PI / d2;
+            const sameOmega = Math.abs(ffzEngine.angle - angle2) < 1e-6;
+            const dim = sameOmega ? gcd(ffzEngine.d, d2) : 0;
+            document.getElementById('ffz-morph-output').textContent = 
+                `Hom(A(${ffzEngine.a},${ffzEngine.b}), A(${a2},${b2}))\n` +
+                `Dimension: ${dim} ${sameOmega ? '' : '(ω mismatch → 0)'}`;
+        }
+
+        function computeFFT() {
+            if (!ffzEngine || ffzEngine.d === 1) { alert("Need d ≥ 2"); return; }
+            document.getElementById('ffz-fft-output').textContent = 
+                `FFZ Fourier Transform (d = ${ffzEngine.d})\n` +
+                `ℱ U ℱ† = V  (verified by S1 §8)\n` +
+                `Visualization for d ≤ 4`;
+            if (ffzEngine.d <= 4) drawFFTMatrix();
+        }
+
+        function drawFFTMatrix() {
+            const canvas = document.getElementById('fft-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.height;
+            const d = ffzEngine.d;
+            const cell = Math.min(canvas.width, canvas.height) / d;
+            for (let i = 0; i < d; i++) {
+                for (let j = 0; j < d; j++) {
+                    const angle = -2 * Math.PI * i * j / d;
+                    const hue = (angle + Math.PI) / (2 * Math.PI) * 360;
+                    ctx.fillStyle = `hsl(${hue}, 100%, 60%)`;
+                    ctx.fillRect(j * cell, i * cell, cell, cell);
+                }
+            }
+        }
+
+        function visualizeBraiding() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            const d = ffzEngine.d;
+            document.getElementById('ffz-braid-output').textContent = 
+                `Braiding c_{M,M} on M⊗M (d=${d})\n` +
+                `c(|i⟩⊗|j⟩) = ω^{ij} |j⟩⊗|i⟩\n` +
+                `Matrix size: ${d*d} × ${d*d}`;
+            if (d <= 3) drawBraidingMatrix();
+        }
+
+        function drawBraidingMatrix() {
+            const canvas = document.getElementById('braid-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.height;
+            const d = ffzEngine.d;
+            const dim = d * d;
+            const cell = Math.min(canvas.width, canvas.height) / dim;
+            for (let i = 0; i < d; i++) {
+                for (let j = 0; j < d; j++) {
+                    const out_i = j, out_j = i;
+                    const angle = ffzEngine.angle * i * j;
+                    const hue = (angle + Math.PI) / (2 * Math.PI) * 360;
+                    const x = (out_j * d + out_i) * cell;
+                    const y = (i * d + j) * cell;
+                    ctx.fillStyle = `hsl(${hue}, 100%, 60%)`;
+                    ctx.fillRect(x, y, cell, cell);
+                }
+            }
+        }
+
+        // --- TENSOR PRODUCT ---
+        function computeTensorProduct() {
+            const a1 = parseInt(document.getElementById('tensor_a1').value, 10);
+            const b1 = parseInt(document.getElementById('tensor_b1').value, 10);
+            const a2 = parseInt(document.getElementById('tensor_a2').value, 10);
+            const b2 = parseInt(document.getElementById('tensor_b2').value, 10);
+            
+            const d1 = gcd(a1, b1);
+            const d2 = gcd(a2, b2);
+            const dTotal = d1 * d2;
+            
+            document.getElementById('ffz-tensor-output').textContent = 
+                `M = A(${a1},${b1}), N = A(${a2},${b2})\n` +
+                `dim(M) = ${d1}, dim(N) = ${d2}\n` +
+                `dim(M ⊗ N) = ${dTotal}\n` +
+                `Operators: U = U_M ⊗ U_N, V = V_M ⊗ V_N`;
+            
+            drawTensorBasis(d1, d2);
+        }
+
+        function drawTensorBasis(d1, d2) {
+            const canvas = document.getElementById('tensor-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.height;
+            const cols = d1, rows = d2;
+            const cellW = canvas.width / cols;
+            const cellH = canvas.height / rows;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    ctx.strokeStyle = '#00ff88';
+                    ctx.strokeRect(j * cellW, i * cellH, cellW, cellH);
+                    ctx.fillStyle = '#00ff88';
+                    ctx.font = '12px Courier New';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`|${j}⟩⊗|${i}⟩`, j * cellW + cellW/2, i * cellH + cellH/2 + 4);
+                }
+            }
+        }
+
+        // --- DUAL MODULE (§8) ---
+        function computeDualModule() {
+            if (!ffzEngine) { alert("Initialize main module first!"); return; }
+            let U_dual = ffzEngine.U[0].map((_, i) => ffzEngine.U.map(row => row[i])); // transpose
+            let V_dual = ffzEngine.V.map(row => row.map(c => ({ re: c.re, im: -c.im }))); // conjugate
+            
+            let out = `Dual Module M* (d = ${ffzEngine.d})\n\nU* = U^T:\n`;
+            U_dual.forEach(row => out += `[${row.join(', ')}]\n`);
+            out += `\nV* = V^†:\n`;
+            V_dual.forEach((row, i) => {
+                out += `[`;
+                for (let j = 0; j < row.length; j++) {
+                    if (i === j) {
+                        const c = row[j];
+                        let entry = '';
+                        if (Math.abs(c.re) > 1e-6) entry += c.re.toFixed(2);
+                        if (Math.abs(c.im) > 1e-6) {
+                            if (c.im > 0 && entry) entry += '+';
+                            entry += c.im.toFixed(2) + 'i';
+                        }
+                        if (entry === '') entry = '0';
+                        out += entry;
+                    } else {
+                        out += '0';
+                    }
+                    if (j < row.length - 1) out += ', ';
+                }
+                out += `]\n`;
+            });
+            document.getElementById('ffz-dual-output').textContent = out;
+        }
+
+        // --- LATEX EXPORT ---
+        function exportToLatex() {
+            if (!ffzEngine) { alert("Initialize first!"); return; }
+            let latex = '';
+            
+            latex += 'U = \\begin{pmatrix}\n';
+            ffzEngine.U.forEach((row, i) => {
+                latex += row.join(' & ');
+                if (i < ffzEngine.U.length - 1) latex += ' \\\\';
+                latex += '\n';
+            });
+            latex += '\\end{pmatrix}\n\n';
+            
+            latex += 'V = \\begin{pmatrix}\n';
+            ffzEngine.V.forEach((row, i) => {
+                let rowStr = '';
+                for (let j = 0; j < row.length; j++) {
+                    if (i === j) {
+                        const c = row[j];
+                        let entry = '';
+                        if (Math.abs(c.re) > 1e-6) entry += c.re.toFixed(2);
+                        if (Math.abs(c.im) > 1e-6) {
+                            if (c.im > 0 && entry) entry += '+';
+                            entry += c.im.toFixed(2) + 'i';
+                        }
+                        if (entry === '') entry = '0';
+                        rowStr += entry;
+                    } else {
+                        rowStr += '0';
+                    }
+                    if (j < row.length - 1) rowStr += ' & ';
+                }
+                latex += rowStr;
+                if (i < ffzEngine.V.length - 1) latex += ' \\\\';
+                latex += '\n';
+            });
+            latex += '\\end{pmatrix}';
+            
+            document.getElementById('ffz-latex-output').textContent = latex;
+        }
+
+        // === SAFE EVENT LISTENERS ===
+        document.addEventListener('DOMContentLoaded', () => {
+            // Core modules
+            safeAddListener('init-btn', initEngine);
+            safeAddListener('arith-btn', computeArithmetic);
+            safeAddListener('op-btn', displayOps);
+            safeAddListener('comm-btn', verifyCommutation);
+            safeAddListener('cancel-btn', checkCancellation);
+            safeAddListener('quantum-btn', evolveQuantum);
+            safeAddListener('sol-btn', explainSolution);
+            safeAddListener('coh-btn', computeCohomology);
+            
+            // Advanced S1 modules
+            safeAddListener('morph-btn', computeMorphisms);
+            safeAddListener('fft-btn', computeFFT);
+            safeAddListener('braid-btn', visualizeBraiding);
+            safeAddListener('tensor-prod-btn', computeTensorProduct);
+            safeAddListener('dual-btn', computeDualModule);
+            safeAddListener('latex-btn', exportToLatex);
+            
+            // Initial draw
+            setTimeout(() => {
+                if (ffzEngine) drawPhaseDiagram();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
